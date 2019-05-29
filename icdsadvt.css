@@ -1,0 +1,368 @@
+a:link.bluebg
+{
+	color: #FFFFFF;
+	font-family: tahoma;
+	font-size: 13px;
+	font-weight: bold;
+	text-decoration: none;
+}
+a:active.bluebg
+{
+	color: #0099CC;
+	font-family: tahoma;
+	font-size: 13px;
+	font-weight: bold;
+	text-decoration: none;
+}
+a:visited.bluebg
+{
+	color: #CCCCCC;
+	font-family: Tahoma;
+	font-size: 13px;
+	text-decoration: none;
+	font-weight: bold;
+}
+a:hover.bluebg
+{
+	color: #FFFF00;
+	font-family: Tahoma;
+	font-size: 13px;
+	font-weight: bold;
+	text-decoration: none;
+}
+a:link.wbg
+{
+	color: #0000FF;
+	font-family: Tahoma;
+	font-size: 13px;
+	text-decoration: none;
+}
+a:active.wbg
+{
+	color: #0000FF;
+	font-family: Tahoma;
+	font-size: 13px;
+	text-decoration: none;
+}
+a:visited.wbg
+{
+	color: #0066CC;
+	font-family: Tahoma;
+	font-size: 13px;
+	text-decoration: none;
+}
+a:hover.wbg
+{
+	color: #FF0000;
+	font-family: Tahoma;
+	font-size: 13px;
+	text-decoration: none;
+}
+a:link.swbg
+{
+	color: #0000FF;
+	font-family: MS Reference Sans Serif, Tahoma;
+	font-size: 11px;
+	text-decoration: none;
+}
+a:active.swbg
+{
+	color: #0000FF;
+	font-family: MS Reference Sans Serif, Tahoma;
+	font-size: 11px;
+	text-decoration: none;
+}
+a:visited.swbg
+{
+	color: #0066CC;
+	font-family: MS Reference Sans Serif, Tahoma;
+	font-size: 11px;
+	text-decoration: none;
+}
+a:hover.swbg
+{
+	color: #FF0000;
+	font-family: MS Reference Sans Serif, Tahoma;
+	font-size: 11px;
+	text-decoration: none;
+}
+a:link.bluebgw
+{
+	color: #FFFFFF;
+	font-family: tahoma;
+	font-size: 13px;
+	font-weight: bold;
+	text-decoration: none;
+}
+a:active.bluebgw
+{
+	color: #0099CC;
+	font-family: tahoma;
+	font-size: 13px;
+	font-weight: bold;
+	text-decoration: none;
+}
+a:visited.bluebgw
+{
+	color: #FFFFFF;
+	font-family: Tahoma;
+	font-size: 13px;
+	text-decoration: none;
+	font-weight: bold;
+}
+a:hover.bluebgw
+{
+	color: #FFFF00;
+	font-family: Tahoma;
+	font-size: 13px;
+	font-weight: bold;
+	text-decoration: none;
+}
+
+.normal
+{
+	font-family: Tahoma, verdana;
+	font-size: 13px;
+}
+.cases
+{
+	font-family: MS Reference Sans Serif, Tahoma;
+	font-size: 11px;
+}
+p
+{
+	margin-top: 0px;
+	margin-bottom: 0px;
+}
+body
+{
+	font-family: Times New Roman , verdana, Times New Roman;
+	font-size: 12px;
+	top-margin: 10px;
+	left-margin: 10px;
+}
+.Uline
+{
+	border-bottom: 1 solid #F2F2F2;
+}
+.BLine
+{
+	border: 1px solid #EEEEEE;
+	padding-left: 4px;
+	padding-right: 4px;
+	padding-top: 1px;
+	padding-bottom: 1px;
+}
+.tlb
+{
+	text-align: left;
+	border: 1px solid #ebebeb;
+	padding-left: 3px;
+	padding-right: 3px;
+	padding-top: 1px;
+	padding-bottom: 1px;
+}
+.trb
+{
+	text-align: right;
+	border: 1px solid #ebebeb;
+	padding-left: 3px;
+	padding-right: 3px;
+	padding-top: 1px;
+	padding-bottom: 1px;
+}
+.tcb
+{
+	text-align: center;
+	border: 1px solid #ebebeb;
+	padding-left: 3px;
+	padding-right: 3px;
+	padding-top: 1px;
+	padding-bottom: 1px;
+}
+
+
+BODY
+{
+	scrollbar-face-color: #A26ECD;
+	scrollbar-highlight-color: #000000;
+	scrollbar-shadow-color: #000000;
+	scrollbar-3dlight-color: #A26ECD;
+	scrollbar-arrow-color: #000000;
+	scrollbar-track-color: #ACA8E5;
+	scrollbar-darkshadow-color: #ACA8E5;
+}
+body.hmmessage
+{
+	font-size: 10pt;
+	font-family: Verdana;
+}
+.C1
+{
+	padding-left: 3px;
+	padding-right: 3px;
+	padding-top: 3px;
+	padding-bottom: 2px;
+	border-bottom-style: solid;
+	border-bottom-width: 1px;
+}
+.C2
+{
+	padding-left: 6px;
+	padding-right: 3px;
+	padding-top: 3px;
+	padding-bottom: 2px;
+	border-bottom-style: solid;
+	border-bottom-width: 1px;
+}
+.C3
+{
+	border-bottom: 1px solid #EAEAEA;
+	padding-left: 6px;
+	padding-right: 6px;
+	padding-top: 3px;
+	padding-bottom: 3px;
+}
+.C4
+{
+	border-bottom: 1px dashed #EAEAEA;
+	padding-left: 6px;
+	padding-right: 6px;
+	padding-top: 3px;
+	padding-bottom: 3px;
+}
+.FStyle
+{
+	border-left: 1px solid #C6C6C6;
+	border-right: 1px solid #C6C6C6;
+	border-top: 1px solid #C0C0C0;
+	border-bottom: 1px solid #C6C6C6;
+	background-image: url('images/CellBg.gif');
+	margin-top: 0px;
+	margin-bottom: 0;
+}
+.C5
+{
+	border-top: 1px solid #A8D3FF;
+	border-bottom-style: solid;
+	border-bottom-width: 1px;
+	padding-left: 6px;
+	padding-right: 3px;
+	padding-top: 3px;
+	padding-bottom: 3px;
+}
+.C6
+{
+	border-top: 1px solid #A8D3FF;
+	border-bottom-style: solid;
+	border-bottom-width: 1px;
+	padding: 3px;
+}
+.C7
+{
+	border-bottom: 1px solid #A8D3FF;
+	padding-left: 6px;
+	padding-right: 3px;
+	padding-top: 3px;
+	padding-bottom: 3px;
+}
+.C8
+{
+	border-bottom: 1px solid #A8D3FF;
+	padding: 3px;
+}
+.C9
+{
+	padding-right: 10px;
+	padding-top: 3px;
+	padding-bottom: 5px;
+	border-top-style: solid;
+	border-top-width: 1px;
+}
+.tdbg
+{
+	background: url(../images/BkGradient3.gif) no-repeat scroll center 0 transparent;
+	border-bottom: 1px solid #FFDDDD;
+	background-repeat: repeat-x;
+	padding-left: 6px;
+	padding-right: 6px;
+	padding-top: 3px;
+	padding-bottom: 3px;
+	text-align: center;
+	font-size: larger;
+}
+.linka
+{
+	font-family: Tahoma;
+	font-size: 11px;
+	color: rgb(157, 0, 0);
+	font-weight: bold;
+	text-decoration: underline;
+	font-style: normal;
+	font-variant: normal;
+	letter-spacing: normal;
+	line-height: normal;
+	orphans: auto;
+	text-align:right;
+	text-indent: 0px;
+	text-transform: none;
+	white-space: normal;
+	widows: auto;
+	word-spacing: 0px;
+	-webkit-text-stroke-width: 0px;
+}
+.td{ border: solid 1px Black;}
+
+ .mGrid
+        {
+           
+            background-color: #fff;
+            margin: 5px 0 10px 0;
+            border: solid 1px #525252;
+            border-collapse: collapse;
+        }
+        .mGrid td
+{
+    padding: 2px;
+    border: solid 1px Black;
+    color: #000000;
+}
+        .mGrid th
+{
+    padding: 4px 2px;
+    color: Black;
+    background: #ededed repeat-x top;
+    border-left: solid 1px #525252;
+    font-size: 0.9em;
+}
+        .mGrid .alt
+        {
+            background: #fcfcfc repeat-x top;
+        }
+        .mGrid .pgr
+        {
+            background: #424242 repeat-x top;
+        }
+        .mGrid .pgr table
+        {
+            margin: 5px 0;
+        }
+        .mGrid .pgr td
+        {
+            border-width: 0;
+            padding: 0 6px;
+            border-left: solid 1px #666;
+            font-weight: bold;
+            color: #fff;
+            line-height: 12px;
+        }
+        .mGrid .pgr a
+{
+    color: #000000;
+    text-decoration: none;
+}
+        .mGrid .pgr a:hover
+{
+    color: #000;
+    text-decoration: none;
+}

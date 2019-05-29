@@ -1,0 +1,63 @@
+﻿using System;
+
+public partial class Admin_Default : System.Web.UI.Page
+{
+    public string PdfUrl_S_Adv = string.Empty;
+    public string PdfUrl_D_Adv = string.Empty;
+    public string PdfUrl_S_TOR = string.Empty;
+    public string PdfUrl_TOR = string.Empty;
+    public string PdfUrl_D_TOR = string.Empty;
+    public string PdfUrl_S_Cor = string.Empty;
+    public string PdfUrl_D_Cor = string.Empty;
+    protected void Page_Load(object sender, EventArgs e)
+    {
+        if (Request.QueryString["o"].ToString().ToUpper() == "PMMVY")
+        {
+            PdfUrl_S_Adv = "#"; //"pdf/PMMVY/Advertisement/State Advt.pdf";            
+            PdfUrl_S_TOR = "#"; //"pdf/PMMVY/Guidelines/State Position ToR and Guideline.pdf";
+            PdfUrl_S_Cor = "#";
+
+            PdfUrl_D_Adv = "#"; //"pdf/PMMVY/Advertisement/Dist Advt.pdf";
+            PdfUrl_D_TOR = "#"; //"pdf/PMMVY/Guidelines/DistrictGuidlines/.pdf";            
+            PdfUrl_D_Cor = "#";
+
+            PdfUrl_TOR = "#";
+
+            lblPost.Text = "PMMVY";
+            nnmtr.Visible = false;
+            nnmedittr.Visible = false;
+            pmmvytr.Visible = true;
+            pmmvyedittr.Visible = true;
+            pmmvytable.Visible = true;
+            nnmtable.Visible = false;
+            heading.InnerText = "Online Application For PMMVY 2019";
+            lblHelpDeskMail.Text = "xxxxxxxxx@xxx.com";
+        }
+        else if (Request.QueryString["o"].ToString().ToUpper() == "NNM")
+        {
+            PdfUrl_S_Adv = "pdf/NNM/Advertisement/State Advt.pdf";
+            PdfUrl_S_TOR = "pdf/NNM/TOR/State Position ToR and Guideline.pdf";
+            PdfUrl_S_Cor = "#";
+
+            PdfUrl_D_Adv = "pdf/NNM/Advertisement/Dist Advt.pdf";
+            PdfUrl_D_TOR = "pdf/NNM/Guidelines/DistrictGuidlines.pdf";
+            PdfUrl_D_Cor = "#";
+
+            PdfUrl_TOR = "pdf/NNM/TOR/2621_1TOR for DPMU.pdf";
+
+            lblPost.Text = "NNM";
+            nnmtr.Visible = true;
+            nnmedittr.Visible = true;
+            pmmvytr.Visible = false;
+            pmmvyedittr.Visible = false;
+            pmmvytable.Visible = false;
+            nnmtable.Visible = true;
+            heading.InnerText = "Online Application For NNM 2019";
+            lblHelpDeskMail.Text = "hrnnmbihar@gmail.com";
+        }
+        else
+        {
+            Response.Redirect("http://icdsbih.gov.in/");
+        }
+    }
+}
