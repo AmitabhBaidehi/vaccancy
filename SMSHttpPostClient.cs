@@ -1,432 +1,149 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Net;
-using System.Web;
+using System.Configuration;
 using System.IO;
-
+using System.Net;
 using System.Security.Cryptography;
-
-using System.Security.Cryptography.X509Certificates;
+using System.Text;
+using System.Web;
 
 namespace esms_client
 {
-
+    /// <summary>
+    /// Client for sending OTP and transactional SMS messages via the eSMS HTTP POST gateway.
+    /// Credentials and endpoint configuration are loaded from Web.config appSettings.
+    /// </summary>
     public class SMSHttpPostClient
     {
-        ClsCS cls = new ClsCS();
-        bool RECTYPE_OTP = false;
-        bool RECTYPE_SMS = false;
-        /// <summary>
-        /// Method for sending OTP MSG.
-        /// </summary>
-        /// <param name="username"> Registered user name</param>
-        /// <param name="password"> Valid login password</param>
-        /// <param name="senderid">Sender ID </param>
-        /// <param name="mobileNo"> valid single  Mobile Number </param>
-        /// <param name="message">Message Content </param>
-        /// <param name="secureKey">Department generate key by login to services portal</param>
+        private readonly ClsCS _cls = new ClsCS();
 
-        // Method for sending OTP MSG.
-        public bool sendOTPMSG(String mobileNo, String message)
+        private static string EndpointUrl =>
+            ConfigurationManager.AppSettings["SmsGateway:EndpointUrl"]
+            ?? "https://msdgweb.mgov.gov.in/esms/sendsmsrequest";
+
+        private static string Username => ConfigurationManager.AppSettings["SmsGateway:Username"];
+        private static string Password => ConfigurationManager.AppSettings["SmsGateway:Password"];
+        private static string SenderId => ConfigurationManager.AppSettings["SmsGateway:SenderId"];
+        private static string SecureKey => ConfigurationManager.AppSettings["SmsGateway:SecureKey"];
+
+        /// <summary>
+        /// Sends an OTP SMS message to a single mobile number.
+        /// </summary>
+        public bool sendOTPMSG(string mobileNo, string message)
+        {
+            return SendSmsInternal(mobileNo, message, "otpmsg", "sendOTPMSG()");
+        }
+
+        /// <summary>
+        /// Sends a single transactional SMS message.
+        /// </summary>
+        public bool sendSingleSMS(string mobileNo, string message)
+        {
+            return SendSmsInternal(mobileNo, message, "singlemsg", "sendSingleSMS()");
+        }
+
+        private bool SendSmsInternal(string mobileNo, string message, string serviceType, string callerName)
         {
             try
             {
-                Stream dataStream;
-                String username = "BIHAREDISTRICT-icdsbih";
-                String password = "IcdsBihar#123";
-                String senderid = "BRGOVT";
-                String secureKey = "9e198c0e-5ca7-4b15-b263-8e9e2f854f51";
-                System.Net.ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12; //forcing .Net framework to use TLSv1.2
-                HttpWebRequest request = (HttpWebRequest)WebRequest.Create("https://msdgweb.mgov.gov.in/esms/sendsmsrequest");
+                if (string.IsNullOrWhiteSpace(Username) ||
+                    string.IsNullOrWhiteSpace(Password) ||
+                    string.IsNullOrWhiteSpace(SenderId) ||
+                    string.IsNullOrWhiteSpace(SecureKey))
+                {
+                    _cls.SetError("SMS gateway credentials are not configured in appSettings.", "SMSHttpPostClient.cs:" + callerName);
+                    return false;
+                }
+
+                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+
+                var request = (HttpWebRequest)WebRequest.Create(EndpointUrl);
                 request.ProtocolVersion = HttpVersion.Version10;
                 request.KeepAlive = false;
                 request.ServicePoint.ConnectionLimit = 1;
-                //((HttpWebRequest)request).UserAgent = ".NET Framework Example Client";
-                ((HttpWebRequest)request).UserAgent = "Mozilla/4.0 (compatible; MSIE 5.0; Windows 98; DigExt)";
+                request.UserAgent = "VacancyManagementSystem/1.0";
                 request.Method = "POST";
-                System.Net.ServicePointManager.CertificatePolicy = new MyPolicy();
-                String encryptedPassword = encryptedPasswod(password);
-                String key = hashGenerator(username.Trim(), senderid.Trim(), message.Trim(), secureKey.Trim());
-                String smsservicetype = "otpmsg"; //For OTP message.
 
-                String query = "username=" + HttpUtility.UrlEncode(username.Trim()) +
-                "&password=" + HttpUtility.UrlEncode(encryptedPassword) +
-                "&smsservicetype=" + HttpUtility.UrlEncode(smsservicetype) +
-                "&content=" + HttpUtility.UrlEncode(message.Trim()) +
-                "&mobileno=" + HttpUtility.UrlEncode(mobileNo) +
-                "&senderid=" + HttpUtility.UrlEncode(senderid.Trim()) +
-                "&key=" + HttpUtility.UrlEncode(key.Trim());
+                string encryptedPassword = encryptedPasswod(Password);
+                string key = hashGenerator(Username.Trim(), SenderId.Trim(), (message ?? string.Empty).Trim(), SecureKey.Trim());
+
+                string query = "username=" + HttpUtility.UrlEncode(Username.Trim()) +
+                               "&password=" + HttpUtility.UrlEncode(encryptedPassword) +
+                               "&smsservicetype=" + HttpUtility.UrlEncode(serviceType) +
+                               "&content=" + HttpUtility.UrlEncode((message ?? string.Empty).Trim()) +
+                               "&mobileno=" + HttpUtility.UrlEncode(mobileNo ?? string.Empty) +
+                               "&senderid=" + HttpUtility.UrlEncode(SenderId.Trim()) +
+                               "&key=" + HttpUtility.UrlEncode(key.Trim());
 
                 byte[] byteArray = Encoding.ASCII.GetBytes(query);
                 request.ContentType = "application/x-www-form-urlencoded";
                 request.ContentLength = byteArray.Length;
-                dataStream = request.GetRequestStream();
-                dataStream.Write(byteArray, 0, byteArray.Length);
-                dataStream.Close();
-                WebResponse response = request.GetResponse();
-                String Status = ((HttpWebResponse)response).StatusDescription;
-                dataStream = response.GetResponseStream();
-                StreamReader reader = new StreamReader(dataStream);
-                String responseFromServer = reader.ReadToEnd();
-                reader.Close();
-                dataStream.Close();
-                response.Close();
 
-                if (responseFromServer.Substring(0, 3) == "402")
-                    RECTYPE_OTP = true;
+                using (Stream dataStream = request.GetRequestStream())
+                {
+                    dataStream.Write(byteArray, 0, byteArray.Length);
+                }
 
-                return RECTYPE_OTP;
+                using (WebResponse response = request.GetResponse())
+                using (Stream responseStream = response.GetResponseStream())
+                {
+                    if (responseStream == null)
+                    {
+                        return false;
+                    }
+
+                    using (var reader = new StreamReader(responseStream))
+                    {
+                        string responseFromServer = reader.ReadToEnd();
+                        return !string.IsNullOrEmpty(responseFromServer)
+                               && responseFromServer.Length >= 3
+                               && responseFromServer.Substring(0, 3) == "402";
+                    }
+                }
             }
-            catch (SystemException ex)
+            catch (Exception ex)
             {
-                cls.SetError(ex.ToString(), "App_Code/SMSHttpPostClient.cs" + "sendOTPMSG()");
-                return RECTYPE_OTP;
+                // Log exception type and message without logging credentials, mobile numbers, or OTP content.
+                _cls.SetError(ex.GetType().Name + ": " + ex.Message, "SMSHttpPostClient.cs:" + callerName);
+                return false;
             }
         }
 
-
         /// <summary>
-        /// Method for sending single SMS.
+        /// Computes SHA-1 hex digest of the gateway password as required by the eSMS API.
         /// </summary>
-        /// <param name="username"> Registered user name</param>
-        /// <param name="password"> Valid login password</param>
-        /// <param name="senderid">Sender ID </param>
-        /// <param name="mobileNo"> valid Single Mobile Number </param>
-        /// <param name="message">Message Content </param>
-        /// <param name="secureKey">Department generate key by login to services portal</param>
-        // Method for sending single SMS.
-        public bool sendSingleSMS(String mobileNo, String message)
+        protected string encryptedPasswod(string password)
         {
-            try
-            {
-                //Latest Generated Secure Key
-                Stream dataStream;
-                String username = "BIHAREDISTRICT-icdsbih";
-                String password = "IcdsBihar#123";
-                String senderid = "BRGOVT";
-                String secureKey = "9e198c0e-5ca7-4b15-b263-8e9e2f854f51";
-                System.Net.ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12; //forcing .Net framework to use TLSv1.2
-                HttpWebRequest request = (HttpWebRequest)WebRequest.Create("https://msdgweb.mgov.gov.in/esms/sendsmsrequest");
-                request.ProtocolVersion = HttpVersion.Version10;
-                request.KeepAlive = false;
-                request.ServicePoint.ConnectionLimit = 1;
-                //((HttpWebRequest)request).UserAgent = ".NET Framework Example Client";
-                ((HttpWebRequest)request).UserAgent = "Mozilla/4.0 (compatible; MSIE 5.0; Windows 98; DigExt)";
-                request.Method = "POST";
-                System.Net.ServicePointManager.CertificatePolicy = new MyPolicy();
-                String encryptedPassword = encryptedPasswod(password);
-                String NewsecureKey = hashGenerator(username.Trim(), senderid.Trim(), message.Trim(), secureKey.Trim());
-                String smsservicetype = "singlemsg"; //For single message.
-
-                String query = "username=" + HttpUtility.UrlEncode(username.Trim()) +
-                "&password=" + HttpUtility.UrlEncode(encryptedPassword) +
-                "&smsservicetype=" + HttpUtility.UrlEncode(smsservicetype) +
-                "&content=" + HttpUtility.UrlEncode(message.Trim()) +
-                "&mobileno=" + HttpUtility.UrlEncode(mobileNo) +
-                "&senderid=" + HttpUtility.UrlEncode(senderid.Trim()) +
-                "&key=" + HttpUtility.UrlEncode(NewsecureKey.Trim());
-
-                byte[] byteArray = Encoding.ASCII.GetBytes(query);
-                request.ContentType = "application/x-www-form-urlencoded";
-                request.ContentLength = byteArray.Length;
-                dataStream = request.GetRequestStream();
-                dataStream.Write(byteArray, 0, byteArray.Length);
-                dataStream.Close();
-                WebResponse response = request.GetResponse();
-                String Status = ((HttpWebResponse)response).StatusDescription;
-                dataStream = response.GetResponseStream();
-                StreamReader reader = new StreamReader(dataStream);
-                String responseFromServer = reader.ReadToEnd();
-                reader.Close();
-                dataStream.Close();
-
-                response.Close();
-                if (responseFromServer.Substring(0, 3) == "402")
-                    RECTYPE_SMS = true;
-
-                return RECTYPE_SMS;
-            }
-            catch (SystemException ex)
-            {
-                cls.SetError(ex.ToString(), "App_Code/SMSHttpPostClient.cs" + "sendOTPMSG()");
-                return RECTYPE_SMS;
-            }
-}
-
-
-/// <summary>
-/// Method for sending bulk SMS.
-/// </summary>
-/// <param name="username"> Registered user name</param>
-/// <param name="password"> Valid login password</param>
-/// <param name="senderid">Sender ID </param>
-/// <param name="mobileNo"> valid Mobile Numbers </param>
-/// <param name="message">Message Content </param>
-/// <param name="secureKey">Department generate key by login to services portal</param>
-// method for sending bulk SMS
-public String sendBulkSMS(String username, String password, String senderid, String mobileNos, String message,String secureKey)
-
-        {
-            Stream dataStream;
-
-            System.Net.ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12; //forcing .Net framework to use TLSv1.2
-
-            HttpWebRequest request = (HttpWebRequest)WebRequest.Create("https://msdgweb.mgov.gov.in/esms/sendsmsrequest");
-            request.ProtocolVersion = HttpVersion.Version10;
-            request.KeepAlive = false;
-            request.ServicePoint.ConnectionLimit = 1;
-
-            //((HttpWebRequest)request).UserAgent = ".NET Framework Example Client";
-            ((HttpWebRequest)request).UserAgent = "Mozilla/4.0 (compatible; MSIE 5.0; Windows 98; DigExt)";
-
-            request.Method = "POST";
-
-            System.Net.ServicePointManager.CertificatePolicy = new MyPolicy();
-
-            String encryptedPassword = encryptedPasswod(password);
-            String NewsecureKey = hashGenerator(username.Trim(), senderid.Trim(), message.Trim(), secureKey.Trim());
-            Console.Write(NewsecureKey);
-            Console.Write(encryptedPassword);
-
-            String smsservicetype = "bulkmsg"; // for bulk msg
-
-            String query = "username=" + HttpUtility.UrlEncode(username.Trim()) +
-
-             "&password=" + HttpUtility.UrlEncode(encryptedPassword) +
-
-             "&smsservicetype=" + HttpUtility.UrlEncode(smsservicetype) +
-
-             "&content=" + HttpUtility.UrlEncode(message.Trim()) +
-
-             "&bulkmobno=" + HttpUtility.UrlEncode(mobileNos) +
-
-             "&senderid=" + HttpUtility.UrlEncode(senderid.Trim()) +
-
-            "&key=" + HttpUtility.UrlEncode(NewsecureKey.Trim());
-            Console.Write(query);
-
-            byte[] byteArray = Encoding.ASCII.GetBytes(query);
-
-           request.ContentType = "application/x-www-form-urlencoded";
-
-            request.ContentLength = byteArray.Length;
-
-            dataStream = request.GetRequestStream();
-
-            dataStream.Write(byteArray, 0, byteArray.Length);
-
-            dataStream.Close();
-
-            WebResponse response = request.GetResponse();
-
-            String Status = ((HttpWebResponse)response).StatusDescription;
-
-            dataStream = response.GetResponseStream();
-
-            StreamReader reader = new StreamReader(dataStream);
-
-            String responseFromServer = reader.ReadToEnd();
-
-            reader.Close();
-
-            dataStream.Close();
-
-            response.Close();
-            return responseFromServer;
-
-        }
-
-
-        /// <summary>
-        /// method for Sending unicode..
-        /// </summary>
-        /// <param name="username"> Registered user name</param>
-        /// <param name="password"> Valid login password</param>
-        /// <param name="senderid">Sender ID </param>
-        /// <param name="mobileNo"> valid Mobile Numbers </param>
-        /// <param name="Unicodemessage">Unicodemessage Message Content </param>
-        /// <param name="secureKey">Department generate key by login to services portal</param>
-        //method for Sending unicode message..
-        public String sendUnicodeSMS(String username, String password, String senderid, String mobileNos, String Unicodemessage, String secureKey)
-
-        {
-            Stream dataStream;
-
-            System.Net.ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12; //forcing .Net framework to use TLSv1.2
-
-            HttpWebRequest request = (HttpWebRequest)WebRequest.Create("https://msdgweb.mgov.gov.in/esms/sendsmsrequest");
-            request.ProtocolVersion = HttpVersion.Version10;
-            request.KeepAlive = false;
-            request.ServicePoint.ConnectionLimit = 1;
-
-            //((HttpWebRequest)request).UserAgent = ".NET Framework Example Client";
-            ((HttpWebRequest)request).UserAgent = "Mozilla/4.0 (compatible; MSIE 5.0; Windows 98; DigExt)";
-
-            request.Method = "POST";
-
-            System.Net.ServicePointManager.CertificatePolicy = new MyPolicy();
-            String U_Convertedmessage = "";
-           
-            foreach (char c in Unicodemessage)
-            {
-                int j = (int)c;
-               String sss = "&#" + j + ";";
-                U_Convertedmessage = U_Convertedmessage + sss;
-            }
-            String encryptedPassword = encryptedPasswod(password);
-            String NewsecureKey = hashGenerator(username.Trim(), senderid.Trim(), U_Convertedmessage.Trim(), secureKey.Trim());
-            
-
-            String smsservicetype = "unicodemsg"; // for unicode msg
-            String query = "username=" + HttpUtility.UrlEncode(username.Trim()) +
-                "&password=" + HttpUtility.UrlEncode(encryptedPassword) +
-                "&smsservicetype=" + HttpUtility.UrlEncode(smsservicetype) +
-                "&content=" + HttpUtility.UrlEncode(U_Convertedmessage.Trim()) +
-                "&bulkmobno=" + HttpUtility.UrlEncode(mobileNos) +
-                "&senderid=" + HttpUtility.UrlEncode(senderid.Trim()) +
-                "&key=" + HttpUtility.UrlEncode(NewsecureKey.Trim());
-
-           
-            byte[] byteArray = Encoding.ASCII.GetBytes(query);
-            request.ContentType = "application/x-www-form-urlencoded";
-            request.ContentLength = byteArray.Length;
-            dataStream = request.GetRequestStream();
-            dataStream.Write(byteArray, 0, byteArray.Length);
-            dataStream.Close();
-            WebResponse response = request.GetResponse();
-            String Status = ((HttpWebResponse)response).StatusDescription;
-            dataStream = response.GetResponseStream();
-            StreamReader reader = new StreamReader(dataStream);
-            String responseFromServer = reader.ReadToEnd();
-            reader.Close();
-            dataStream.Close();
-            response.Close();
-            return responseFromServer;
-        }      
-        
-
-        // Method for sending UnicodeOTP MSG.
-        /// <summary>
-        /// method for Sending unicode..
-        /// </summary>
-        /// <param name="username"> Registered user name</param>
-        /// <param name="password"> Valid login password</param>
-        /// <param name="senderid">Sender ID </param>
-        /// <param name="mobileNo"> valid Mobile Numbers </param>
-        /// <param name="Unicodemessage">Unicodemessage Message Content </param>
-        /// <param name="secureKey">Department generate key by login to services portal</param>
-        //method for Sending unicode message..
-        public String sendUnicodeOTPSMS(String username, String password, String senderid, String mobileNos, String UnicodeOTPmsg, String secureKey)
-        {
-            Stream dataStream;
-
-            System.Net.ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12; //forcing .Net framework to use TLSv1.2
-
-            HttpWebRequest request = (HttpWebRequest)WebRequest.Create("https://msdgweb.mgov.gov.in/esms/sendsmsrequest");
-            request.ProtocolVersion = HttpVersion.Version10;
-            request.KeepAlive = false;
-            request.ServicePoint.ConnectionLimit = 1;
-
-            //((HttpWebRequest)request).UserAgent = ".NET Framework Example Client";
-            ((HttpWebRequest)request).UserAgent = "Mozilla/4.0 (compatible; MSIE 5.0; Windows 98; DigExt)";
-
-            request.Method = "POST";
-            System.Net.ServicePointManager.CertificatePolicy = new MyPolicy();
-
-            String U_Convertedmessage = "";
-
-            foreach (char c in UnicodeOTPmsg)
-            {
-                int j = (int)c;
-                String sss = "&#" + j + ";";
-                U_Convertedmessage = U_Convertedmessage + sss;
-            }
-            String encryptedPassword = encryptedPasswod(password);
-            String NewsecureKey = hashGenerator(username.Trim(), senderid.Trim(), U_Convertedmessage.Trim(), secureKey.Trim());
-
-
-            String smsservicetype = "unicodeotpmsg"; // for unicode msg
-            String query = "username=" + HttpUtility.UrlEncode(username.Trim()) +
-                "&password=" + HttpUtility.UrlEncode(encryptedPassword) +
-                "&smsservicetype=" + HttpUtility.UrlEncode(smsservicetype) +
-                "&content=" + HttpUtility.UrlEncode(U_Convertedmessage.Trim()) +
-                "&bulkmobno=" + HttpUtility.UrlEncode(mobileNos) +
-                "&senderid=" + HttpUtility.UrlEncode(senderid.Trim()) +
-                "&key=" + HttpUtility.UrlEncode(NewsecureKey.Trim());
-
-
-            byte[] byteArray = Encoding.ASCII.GetBytes(query);
-            request.ContentType = "application/x-www-form-urlencoded";
-            request.ContentLength = byteArray.Length;
-            dataStream = request.GetRequestStream();
-            dataStream.Write(byteArray, 0, byteArray.Length);
-            dataStream.Close();
-            WebResponse response = request.GetResponse();
-            String Status = ((HttpWebResponse)response).StatusDescription;
-            dataStream = response.GetResponseStream();
-            StreamReader reader = new StreamReader(dataStream);
-            String responseFromServer = reader.ReadToEnd();
-            reader.Close();
-            dataStream.Close();
-            response.Close();
-            return responseFromServer;
-        }
-
-
-        /// <summary>
-        /// Method to get Encrypted the password 
-        /// </summary>
-        /// <param name="password"> password as String"</param>
-        protected String encryptedPasswod(String password)
-        {
-
             byte[] encPwd = Encoding.UTF8.GetBytes(password);
-            //static byte[] pwd = new byte[encPwd.Length];
-            HashAlgorithm sha1 = HashAlgorithm.Create("SHA1");
-            byte[] pp = sha1.ComputeHash(encPwd);
-            // static string result = System.Text.Encoding.UTF8.GetString(pp);
-            StringBuilder sb = new StringBuilder();
-            foreach (byte b in pp)
+            using (HashAlgorithm sha1 = HashAlgorithm.Create("SHA1"))
             {
-
-                sb.Append(b.ToString("x2"));
+                byte[] hash = sha1.ComputeHash(encPwd);
+                var sb = new StringBuilder(hash.Length * 2);
+                foreach (byte b in hash)
+                {
+                    sb.Append(b.ToString("x2"));
+                }
+                return sb.ToString();
             }
-            return sb.ToString();
-
         }
 
         /// <summary>
-        /// Method to Generate hash code  
+        /// Computes SHA-512 hex digest of (Username + sender_id + message + secure_key) as required by the eSMS API.
         /// </summary>
-        /// <param name= "secure_key">your last generated Secure_key </param>
-        protected String hashGenerator(String Username, String sender_id, String message, String secure_key)
+        protected string hashGenerator(string Username, string sender_id, string message, string secure_key)
         {
-
-            StringBuilder sb = new StringBuilder();
+            var sb = new StringBuilder();
             sb.Append(Username).Append(sender_id).Append(message).Append(secure_key);
             byte[] genkey = Encoding.UTF8.GetBytes(sb.ToString());
-            //static byte[] pwd = new byte[encPwd.Length];
-            HashAlgorithm sha1 = HashAlgorithm.Create("SHA512");
-            byte[] sec_key = sha1.ComputeHash(genkey);
-
-            StringBuilder sb1 = new StringBuilder();
-            for (int i = 0; i < sec_key.Length; i++)
+            using (HashAlgorithm sha512 = HashAlgorithm.Create("SHA512"))
             {
-                sb1.Append(sec_key[i].ToString("x2"));
+                byte[] secKey = sha512.ComputeHash(genkey);
+                var sb1 = new StringBuilder(secKey.Length * 2);
+                for (int i = 0; i < secKey.Length; i++)
+                {
+                    sb1.Append(secKey[i].ToString("x2"));
+                }
+                return sb1.ToString();
             }
-            return sb1.ToString();
         }
-    }
-
-}
-
-class MyPolicy : ICertificatePolicy
-{
-    public bool CheckValidationResult(ServicePoint srvPoint, X509Certificate certificate, WebRequest request, int certificateProblem)
-    {
-        return true;
     }
 }
