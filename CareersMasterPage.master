@@ -1,61 +1,77 @@
 ﻿<%@ Master Language="C#" AutoEventWireup="true" CodeFile="CareersMasterPage.master.cs" Inherits="Careers_CareersMasterPage" %>
 
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml">
+<!DOCTYPE html>
+<html lang="en">
 <head runat="server">
-    <title>.::ICDS Bihar::.</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>.::ICDS Bihar — Vacancy Management System::.</title>
     <link href="Styles/Site.css" rel="stylesheet" type="text/css" />
     <link href="Styles/RoundedCorners.css" rel="stylesheet" type="text/css" />
-    <link href="Styles/Buttonstyle.css" rel="stylesheet" type="text/css" />    
-    <script type="text/jscript">
-        function keyDownNumber() {
-            var key;
-            if (navigator.appName == 'Microsoft Internet Explorer')
-                key = event.keyCode;
-            else
-                key = event.which;
-
-            if ((key < 48 || key > 57) && (key != 8 || key != 46 || key != 36 || key != 37)) {
-                event.returnValue = false;
+    <link href="Styles/Buttonstyle.css" rel="stylesheet" type="text/css" />
+    <link href="Styles/modern.css" rel="stylesheet" type="text/css" />
+    <script type="text/javascript">
+        function keyDownNumber(evt) {
+            var e = evt || window.event;
+            var key = e.which || e.keyCode;
+            if ((key < 48 || key > 57) && key !== 8 && key !== 46 && key !== 37 && key !== 39) {
+                if (e.preventDefault) e.preventDefault();
+                e.returnValue = false;
+                return false;
             }
-
+            return true;
         }
         function isNumberDecimalKey(evt) {
-            var charCode = (evt.which) ? evt.which : event.keyCode
-            if (charCode != 46 && charCode > 31
-            && (charCode < 48 || charCode > 57))
+            var e = evt || window.event;
+            var charCode = e.which || e.keyCode;
+            if (charCode !== 46 && charCode > 31 && (charCode < 48 || charCode > 57)) {
                 return false;
-
+            }
             return true;
         }
     </script>
-
     <asp:ContentPlaceHolder ID="head" runat="server">
     </asp:ContentPlaceHolder>
 </head>
 <body>
     <form id="form1" runat="server">
-    <div class="page">
-        <asp:ScriptManager ID="ScriptManager1" runat="server" AsyncPostBackErrorMessage="123" AsyncPostBackTimeout="90000" ScriptMode="Release"></asp:ScriptManager>
-       
-        <div class="logo" style="width: 100%;">
-           
-            <asp:Label ID="lblFinYr" runat="server"></asp:Label>&nbsp;&nbsp;&nbsp;
-            <br />
-            <asp:Label ID="lblDate" runat="server"></asp:Label>&nbsp;&nbsp;&nbsp;
-        </div>     
-        <div id="content">
+    <div class="page vms-shell">
+        <asp:ScriptManager ID="ScriptManager1" runat="server" AsyncPostBackErrorMessage="An unexpected error occurred." AsyncPostBackTimeout="90000" ScriptMode="Release"></asp:ScriptManager>
+
+        <header class="vms-header no-print" role="banner">
+            <div class="vms-header-inner">
+                <div class="vms-brand">
+                    <span class="vms-title">Vacancy Management System</span>
+                    <span class="vms-subtitle">ICDS Bihar Recruitment Portal</span>
+                </div>
+                <div class="vms-meta">
+                    <asp:Label ID="lblFinYr" runat="server" CssClass="vms-meta-item"></asp:Label>
+                    <asp:Label ID="lblDate" runat="server" CssClass="vms-meta-item"></asp:Label>
+                </div>
+            </div>
+            <nav class="vms-nav" aria-label="Primary Navigation">
+                <a href="Default.aspx">Home</a>
+                <a href="advertisement.aspx">Advertisement</a>
+                <a href="Guideline.aspx">Guidelines</a>
+                <a href="GetOTP.aspx">Apply Online</a>
+                <a href="Edit_Application.aspx">Edit Application</a>
+                <a href="ViewApplication.aspx">View / Print</a>
+                <a href="Help.aspx">Help</a>
+            </nav>
+        </header>
+
+        <main id="content" class="vms-main" role="main">
             <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server">
             </asp:ContentPlaceHolder>
-        </div>
-        <div class="clear">
-        </div>
-        <div class="footer">
-       <%-- Online Users : <asp:Label ID="lblhits" runat="server"></asp:Label>--%>
-         <div style="font-size: 12px;">
-                Service Provided by:- <a href="http://dreamline.in/" target="_blank" > <font color="#CC3300"><b>Dreamline Technologies Pvt. Ltd</b></font></a>
+        </main>
+
+        <div class="clear"></div>
+
+        <footer class="footer vms-footer no-print" role="contentinfo">
+            <div>
+                Service Provided by: <a href="http://dreamline.in/" target="_blank" rel="noopener noreferrer"><strong>Dreamline Technologies Pvt. Ltd</strong></a>
             </div>
-        </div>
+        </footer>
     </div>
     </form>
 </body>

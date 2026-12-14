@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<!--
+  Example configuration file for Vacancy Management System.
+  Copy this file to Web.config and replace placeholder values with environment-specific settings.
+  NEVER commit real credentials or production secrets to source control.
+-->
+<configuration>
+  <appSettings>
+    <add key="SmsGateway:EndpointUrl" value="https://msdgweb.mgov.gov.in/esms/sendsmsrequest"/>
+    <add key="SmsGateway:Username" value="YOUR_SMS_GATEWAY_USERNAME"/>
+    <add key="SmsGateway:Password" value="YOUR_SMS_GATEWAY_PASSWORD"/>
+    <add key="SmsGateway:SenderId" value="YOUR_SENDER_ID"/>
+    <add key="SmsGateway:SecureKey" value="YOUR_SMS_GATEWAY_SECURE_KEY"/>
+  </appSettings>
+  <connectionStrings>
+    <!-- Prefer Integrated Security (Windows Authentication) where supported -->
+    <add name="iConnectionString1" connectionString="Data Source=YOUR_SQL_SERVER;Initial Catalog=ICDS_VACANCY;Integrated Security=True" providerName="System.Data.SqlClient"/>
+    <add name="iConnectionString" connectionString="Data Source=YOUR_SQL_SERVER;Initial Catalog=ICDS_VACANCY;Integrated Security=True" providerName="System.Data.SqlClient"/>
+  </connectionStrings>
+  <system.web>
+    <customErrors mode="RemoteOnly"/>
+    <compilation debug="false" targetFramework="4.5"/>
+    <authentication mode="Forms">
+      <forms loginUrl="~/Account/Login.aspx" timeout="2880"/>
+    </authentication>
+    <pages controlRenderingCompatibilityVersion="3.5" clientIDMode="AutoID"/>
+  </system.web>
+  <system.serviceModel>
+    <serviceHostingEnvironment aspNetCompatibilityEnabled="true"/>
+  </system.serviceModel>
+</configuration>

@@ -1,0 +1,159 @@
+/* Modern, lightweight design system for Vacancy Management System */
+:root {
+  --vms-bg: #f4f6f9;
+  --vms-surface: #ffffff;
+  --vms-primary: #1e3a8a;
+  --vms-primary-hover: #1d4ed8;
+  --vms-text: #1f2937;
+  --vms-muted: #6b7280;
+  --vms-border: #d1d5db;
+  --vms-radius: 6px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--vms-text);
+  background-color: var(--vms-bg);
+}
+
+.vms-shell {
+  max-width: 1140px;
+  margin: 0 auto;
+  background: var(--vms-surface);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.vms-header {
+  background: var(--vms-primary);
+  color: #ffffff;
+}
+
+.vms-header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  gap: 0.75rem;
+}
+
+.vms-brand {
+  display: flex;
+  flex-direction: column;
+}
+
+.vms-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.vms-subtitle {
+  font-size: 0.875rem;
+  opacity: 0.9;
+}
+
+.vms-meta {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.85rem;
+}
+
+.vms-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  background: rgba(0, 0, 0, 0.15);
+  padding: 0.5rem 1.5rem;
+}
+
+.vms-nav a {
+  color: #ffffff;
+  text-decoration: none;
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--vms-radius);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.vms-nav a:hover,
+.vms-nav a:focus {
+  background: rgba(255, 255, 255, 0.18);
+  outline: 2px solid #ffffff;
+  outline-offset: 1px;
+}
+
+.vms-main {
+  flex: 1;
+  padding: 1.5rem;
+  overflow-x: auto;
+}
+
+.vms-footer {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--vms-border);
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--vms-muted);
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"],
+select,
+textarea {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--vms-border);
+  border-radius: 4px;
+  font-size: 0.95rem;
+  max-width: 100%;
+}
+
+input[type="submit"],
+input[type="button"],
+button {
+  background-color: var(--vms-primary);
+  color: #ffffff;
+  border: none;
+  padding: 0.45rem 1rem;
+  border-radius: 4px;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+input[type="submit"]:hover,
+input[type="button"]:hover,
+button:hover {
+  background-color: var(--vms-primary-hover);
+}
+
+@media (max-width: 768px) {
+  .vms-header-inner,
+  .vms-nav,
+  .vms-main {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .vms-shell {
+    box-shadow: none;
+    max-width: 100%;
+  }
+  .vms-main {
+    padding: 0;
+  }
+}
